@@ -14,8 +14,30 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Course.init({
-    title: DataTypes.STRING,
-    description: DataTypes.TEXT,
+    title: {
+      type: DataTypes.STRING,
+      allowNull:false, 
+      validate:{
+        notNull:{
+          msg: 'Required: Enter Title'
+        },
+        notEmpty:{ 
+          msg: 'Required: Enter Tile'
+        }
+      }
+    },
+    description: {
+      type: DataTypes.TEXT,
+      allowNull:false, 
+      validate:{
+        notNull:{
+          msg: 'Required: Enter Description'
+        },
+        notEmpty:{ 
+          msg: 'Required: Enter Description'
+        }
+      }
+    },
     estimatedTime: DataTypes.STRING,
     materialsNeeded: DataTypes.STRING
   }, {
