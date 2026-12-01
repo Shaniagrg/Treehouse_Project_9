@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
           msg: 'Required: Enter Title'
         },
         notEmpty:{ 
-          msg: 'Required: Enter Tile'
+          msg: 'Required: Enter Title'
         }
       }
     },
@@ -38,11 +38,24 @@ module.exports = (sequelize, DataTypes) => {
         }
       }
     },
-    estimatedTime: DataTypes.STRING,
-    materialsNeeded: DataTypes.STRING
+    estimatedTime: {
+      type: DataTypes.STRING
+    },
+    materialsNeeded: {
+      type: DataTypes.STRING
+    }
   }, {
     sequelize,
     modelName: 'Course',
   });
+
+  Course.associate = (models) => {
+    //each Course belong to 1 User via the userId column in Course
+    Course.belongsTo(models.User,
+      {
+        foreignKey: 'userId'
+      }
+    );
+  }
   return Course;
 };
