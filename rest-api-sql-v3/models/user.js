@@ -41,6 +41,10 @@ module.exports = (sequelize, DataTypes) => {
     emailAddress: {
       type: DataTypes.STRING,
       allowNull:false, 
+      //each email id should be unique
+      unique:{
+        msg: 'The email you entered already exist'
+      },
       validate:{
         notNull:{
           msg: 'Required: Enter email'
@@ -59,6 +63,11 @@ module.exports = (sequelize, DataTypes) => {
         },
         notEmpty:{ 
           msg: 'Required: Enter password'
+        },
+        //Specify the length of the pasword
+        len:{
+          args: [8,20],
+          msg: 'The password should be between 8 and 20 characters in length'
         }
       }
     }
