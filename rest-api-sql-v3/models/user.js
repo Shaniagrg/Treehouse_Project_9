@@ -67,9 +67,15 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'User',
   });
 
-  //the association() method is called in index.js
+  //the associate() method is called in index.js to wire up the relationships
   User.associate = (models) => {
-    User.hasMany(models.Course)
+    //user can have multiple course
+    User.hasMany(models.Course, 
+      {
+        //creates a coloumn in Course names userId which is a link between the nouns
+        foreignKey: 'userId'
+      }
+    )
   }
   return User;
 };
