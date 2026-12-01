@@ -14,13 +14,62 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   User.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    emailAddress: DataTypes.STRING,
-    password: DataTypes.STRING
+    firstName: {
+      type: DataTypes.STRING,
+      allowNull:false, //this enforces that the value must exist
+      validate:{
+        notNull:{
+          msg: 'Required: Enter First Name'
+        },
+        notEmpty:{ // to prevent value from being set to an eampty string we use notEmpty validator
+          msg: 'Required: Enter First Name'
+        }
+      }
+    },
+    lastName: {
+      type: DataTypes.STRING,
+      allowNull:false, 
+      validate:{
+        notNull:{
+          msg: 'Required: Enter Last Name'
+        },
+        notEmpty:{ 
+          msg: 'Required: Enter Last Name'
+        }
+      }
+    },
+    emailAddress: {
+      type: DataTypes.STRING,
+      allowNull:false, 
+      validate:{
+        notNull:{
+          msg: 'Required: Enter email'
+        },
+        notEmpty:{ 
+          msg: 'Required: Enter email'
+        }
+      }
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull:false, 
+      validate:{
+        notNull:{
+          msg: 'Required: Enter Password'
+        },
+        notEmpty:{ 
+          msg: 'Required: Enter password'
+        }
+      }
+    }
   }, {
     sequelize,
     modelName: 'User',
   });
+
+  //the association() method is called in index.js
+  User.associate = (models) => {
+    User.hasMany(models.Course)
+  }
   return User;
 };
