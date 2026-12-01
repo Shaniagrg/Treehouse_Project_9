@@ -10,8 +10,16 @@ const enableGlobalErrorLogging = process.env.ENABLE_GLOBAL_ERROR_LOGGING === 'tr
 // create the Express app
 const app = express();
 
+//import user route
+const userRoutes = require('./routes/users')
+
+app.use(express.json());
+
 // setup morgan which gives us http request logging
 app.use(morgan('dev'));
+
+//mount user routes under /api
+app.use('/api', userRoutes);
 
 // setup a friendly greeting for the root route
 app.get('/', (req, res) => {
