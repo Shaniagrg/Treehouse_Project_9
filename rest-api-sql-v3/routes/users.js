@@ -5,6 +5,8 @@ const express = require('express');
 const router = express.Router();
 const {User} = require('../models')
 const bcrypt = require ('bcryptjs');
+const isLoggedIn = require('../middleware/middleware.js');
+
 
 //Handler function to wrap each route
 function asyncHandler(cb){
@@ -18,10 +20,18 @@ function asyncHandler(cb){
     }
 };
 
+
 //Route that returns a list of users
-router.get('/users', async (req, res)=> {
-    let users = await User.findAll();
-    res.status(200).json({ users});
+router.get('/users', isLoggedIn,async (req, res, next) => {
+    
+    try{
+        console.log("Hello welcome");
+        let users = await User.findAll();
+        res.status(200).json({ users});
+    }catch(error){
+        next(error)
+    }
+    
 });
 
 //Route that creates new user
