@@ -65,10 +65,10 @@ module.exports = (sequelize, DataTypes) => {
           msg: 'Required: Enter password'
         },
         //Specify the length of the pasword
-        len:{
-          args: [8,20],
-          msg: 'The password should be between 8 and 20 characters in length'
-        }
+        // len:{
+        //   args: [8,20],
+        //   msg: 'The password should be between 8 and 20 characters in length'
+        // }
       }
     }
   }, {
