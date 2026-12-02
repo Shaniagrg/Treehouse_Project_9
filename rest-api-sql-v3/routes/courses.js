@@ -4,6 +4,7 @@
 const express = require('express');
 const router = express.Router();
 const {Course, User} = require('../models')
+const isLoggedIn = require('../middleware/middleware.js');
 
 //Handler function to wrap each route
 function asyncHandler(cb){
@@ -49,7 +50,7 @@ router.get('/courses/:id', async (req, res)=> {
 });
 
 //Route that creates new course
-router.post('/courses', async (req,res) => {  
+router.post('/courses', isLoggedIn, async (req,res) => {  
     try{
         const newCourse = req.body 
         await Course.create(newCourse);
@@ -72,7 +73,7 @@ router.post('/courses', async (req,res) => {
 });
 
 //Update the corresponding course
-router.put('/courses/:id', async (req,res) => {  
+router.put('/courses/:id', isLoggedIn, async (req,res) => {  
     try{
         //intercept ID
         const newCourseId = req.params.id;
@@ -101,7 +102,7 @@ router.put('/courses/:id', async (req,res) => {
     }
 });
 
-router.delete('/courses/:id', async (req,res) => {  
+router.delete('/courses/:id', isLoggedIn, async (req,res) => {  
     try{
         const deleteCourse = req.params.id; 
 
