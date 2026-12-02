@@ -3,7 +3,7 @@
 // load modules
 const express = require('express');
 const router = express.Router();
-const {Course} = require('../models')
+const {Course, User} = require('../models')
 
 //Handler function to wrap each route
 function asyncHandler(cb){
@@ -18,9 +18,17 @@ function asyncHandler(cb){
 };
 
 //Route that returns all courses including the User object
-router.get('/courses', asyncHandler(async (req, res)=> {
-    let course = await Course.findAll();
-    res.status(200).json({ course});
-}));
+router.get('/courses', async (req, res)=> {
+    console.log('helllooooo test working')
+    let courses = await Course.findAll({
+        include: [
+            {
+            model: User,
+            as: 'User Object'
+            },
+        ],
+    });
+    res.status(200).json({ courses});
+});
 
 module.exports = router;

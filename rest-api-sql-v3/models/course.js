@@ -53,7 +53,8 @@ module.exports = (sequelize, DataTypes) => {
     //each Course belong to 1 User via the userId column in Course
     Course.belongsTo(models.User,
       {
-        foreignKey: 'userId'
+        foreignKey: 'userId',
+        as: 'User Object'
       }
     );
   }
