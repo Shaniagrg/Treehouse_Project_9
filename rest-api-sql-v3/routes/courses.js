@@ -46,4 +46,27 @@ router.get('/courses/:id', async (req, res)=> {
     });
     res.status(200).json({course});
 });
+
+//Route that creates new course
+router.post('/courses', async (req,res) => {  
+    try{
+        const newCourse = req.body 
+        await Course.create(newCourse);
+        
+        console.log(newCourse);
+
+        //set Location header to "/" and return 201
+        //if you are not sending json{} add .end() oresle it will be pending
+        res.location('/').status(201).end()
+    }catch (error){
+        console.log('ERROR: ', error.name);
+
+        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
+            const errors = error.errors.map(err => err.message);
+            res.status(400).json({errors});
+        }else{
+            throw error;
+        }
+    }
+});
 module.exports = router;
