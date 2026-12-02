@@ -69,4 +69,61 @@ router.post('/courses', async (req,res) => {
         }
     }
 });
+
+//Update the corresponding course
+router.put('/courses/:id', async (req,res) => {  
+    try{
+        //intercept ID
+        const newCourseId = req.params.id;
+        //Intercept payload
+        const updatedCourse = req.body;
+        
+        //update course for the particular Id using the where condition
+        await Course.update(updatedCourse, {
+            where: {
+                id: newCourseId
+            }
+        })
+        
+        //set Location header to "/" and return 204
+        //if you are not sending json{} add .end() oresle it will be pending
+        res.location('/').status(204).end()
+    }catch (error){
+        console.log('ERROR: ', error.name);
+
+        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
+            const errors = error.errors.map(err => err.message);
+            res.status(400).json({errors});
+        }else{
+            throw error;
+        }
+    }
+});
+
+router.delete('/courses/:id', async (req,res) => {  
+    try{
+        const deleteCourse = req.params.id; 
+
+        //Delete the corresponding course
+        await Course.destroy({
+            where: {
+                id: deleteCourse
+            }
+        })
+
+        //set Location header to "/" and return 204
+        //if you are not sending json{} add .end() oresle it will be pending
+        res.location('/').status(204).end()
+    }catch (error){
+        console.log('ERROR: ', error.name);
+
+        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
+            const errors = error.errors.map(err => err.message);
+            res.status(400).json({errors});
+        }else{
+            throw error;
+        }
+    }
+});
+
 module.exports = router;
