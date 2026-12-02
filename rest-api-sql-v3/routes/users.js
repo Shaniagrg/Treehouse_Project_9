@@ -18,19 +18,19 @@ function asyncHandler(cb){
 };
 
 //Route that returns a list of users
-router.get('/users', asyncHandler(async (req, res)=> {
+router.get('/users', async (req, res)=> {
     let users = await User.findAll();
     res.status(200).json({ users});
-}));
+});
 
 //Route that creates new user
-router.post('/users', asyncHandler(async (req,res) => {  
+router.post('/users', async (req,res) => {  
     try{
         await User.create(req.body);
-        
+        console.log(req.body);
         //set Location header to "/" and return 201
-        res.location('/');
-        res.status(201).end()
+        //if you are not sending json{} add .end() oresle it will be pending
+        res.location('/').status(201).end()
     }catch (error){
         console.log('ERROR: ', error.name);
 
@@ -41,6 +41,6 @@ router.post('/users', asyncHandler(async (req,res) => {
             throw error;
         }
     }
-}));
+});
 
 module.exports = router;
