@@ -17,6 +17,7 @@ function asyncHandler(cb){
     }
 };
 
+
 //Route that returns all courses including the User object
 router.get('/courses', async (req, res)=> {
     let courses = await Course.findAll({
