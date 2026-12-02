@@ -12,14 +12,18 @@ const app = express();
 
 //import user route
 const userRoutes = require('./routes/users')
+//import course route
+const courseRoutes = require('./routes/courses')
 
 app.use(express.json());
 
 // setup morgan which gives us http request logging
 app.use(morgan('dev'));
 
-//mount user routes under /api
+//mount users routes under /api
 app.use('/api', userRoutes);
+//mount courses routes under /api
+app.use('/api', courseRoutes);
 
 // setup a friendly greeting for the root route
 app.get('/', (req, res) => {
