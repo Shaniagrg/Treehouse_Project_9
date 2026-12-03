@@ -48,7 +48,7 @@ async function isLoggedIn (req, res, next){
         req.currentUser = userAuthorize; // lets routes know who's logged in
         next();
     }catch(error){
-        next();
+        next(error);
     }
 
     
