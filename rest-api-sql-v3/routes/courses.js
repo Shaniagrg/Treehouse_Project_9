@@ -20,112 +20,88 @@ function asyncHandler(cb){
 
 
 //Route that returns all courses including the User object
-router.get('/courses', async (req, res)=> {
-    let courses = await Course.findAll({
+router.get('/courses', asyncHandler(async (req, res)=> {
+    const courses = await Course.findAll({
         include: [
             {
             model: User,
-            as: 'User Object'
+            as: 'User Object',
+            attributes: {exclude: ['password', 'createdAt', 'updatedAt']}
             },
         ],
+        attributes: {exclude: ['createdAt', 'updatedAt']}
     });
     res.status(200).json({ courses});
-});
+}));
 
-router.get('/courses/:id', async (req, res)=> {
+router.get('/courses/:id', asyncHandler(async (req, res)=> {
     //get the specific id using req.params
     const specificId = req.params.id;
     console.log("Id we are looking for:", specificId);
 
     //gets the value from the specific id
-    let course = await Course.findByPk(specificId, {
+    const course = await Course.findByPk(specificId, {
         include: [
             {
             model: User,
-            as: 'User Object'
+            as: 'User Object',
+            attributes: {exclude: ['password', 'createdAt', 'updatedAt']}
             },
         ],
+        attributes: {exclude: ['createdAt', 'updatedAt']}
     });
+    if(!course){
+        return res.status(404).json({message: 'Course not found'});
+    }
     res.status(200).json({course});
-});
+}));
 
 //Route that creates new course
-router.post('/courses', isLoggedIn, async (req,res) => {  
-    try{
-        const newCourse = req.body 
-        await Course.create(newCourse);
-        
-        console.log(newCourse);
+router.post('/courses', isLoggedIn, asyncHandler(async (req,res) => {  
+    //store created course to read its id
+    const newCourse = await Course.create(req.body);
+    console.log(newCourse);
 
-        //set Location header to "/" and return 201
-        //if you are not sending json{} add .end() oresle it will be pending
-        res.location('/').status(201).end()
-    }catch (error){
-        console.log('ERROR: ', error.name);
-
-        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
-            const errors = error.errors.map(err => err.message);
-            res.status(400).json({errors});
-        }else{
-            throw error;
-        }
-    }
-});
+    //sets the Location header to the URI for the course
+    res.location(`/courses/${newCourse.id}`).status(201).end()
+}));
 
 //Update the corresponding course
-router.put('/courses/:id', isLoggedIn, async (req,res) => {  
-    try{
-        //intercept ID
-        const newCourseId = req.params.id;
-        //Intercept payload
-        const updatedCourse = req.body;
-        
-        //update course for the particular Id using the where condition
-        await Course.update(updatedCourse, {
-            where: {
-                id: newCourseId
-            }
-        })
-        
-        //set Location header to "/" and return 204
-        //if you are not sending json{} add .end() oresle it will be pending
-        res.location('/').status(204).end()
-    }catch (error){
-        console.log('ERROR: ', error.name);
-
-        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
-            const errors = error.errors.map(err => err.message);
-            res.status(400).json({errors});
-        }else{
-            throw error;
-        }
+router.put('/courses/:id', isLoggedIn, asyncHandler(async (req,res) => {  
+    
+    //intercept ID
+    const newCourseId = req.params.id;
+    //Intercept payload
+    const updatedCourse = req.body;
+    const course = await Course.findByPk(newCourseId);
+    
+    if(!course){
+        return res.status(404).json({message: 'Course not found'});
     }
-});
 
-router.delete('/courses/:id', isLoggedIn, async (req,res) => {  
-    try{
-        const deleteCourse = req.params.id; 
-
-        //Delete the corresponding course
-        await Course.destroy({
-            where: {
-                id: deleteCourse
-            }
-        })
-
-        //set Location header to "/" and return 204
-        //if you are not sending json{} add .end() oresle it will be pending
-        res.location('/').status(204).end()
-    }catch (error){
-        console.log('ERROR: ', error.name);
-
-        if(error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError'){
-            const errors = error.errors.map(err => err.message);
-            res.status(400).json({errors});
-        }else{
-            throw error;
-        }
+    if(course.userId && req.currentUser && course.userId !== req.currentUser.id){
+        return res.status(403).json({message: 'Access denied: you do not own this course'});
     }
-});
+    //update course for the particular Id using the where condition
+    await course.update(updatedCourse) 
+    res.status(204).end();
+}));
+
+router.delete('/courses/:id', isLoggedIn, asyncHandler(async (req,res) => {  
+    const deleteCourse = req.params.id; 
+    const course = await Course.findByPk(deleteCourse);
+
+    if(!course){
+        return res.status(404).json({message: 'Course not found'});
+    }
+
+    if(course.userId && req.currentUser && course.userId !== req.currentUser.id){
+        return res.status(403).json({message: 'Access denied: you do not own this course'});
+    }
+
+    //Delete the corresponding course
+    await course.destroy()
+    res.status(204).end()
+}));
 
 module.exports = router;
