@@ -51,7 +51,12 @@ module.exports = (sequelize, DataTypes) => {
         },
         notEmpty:{ 
           msg: 'Required: Enter email'
+        },
+        //checks the email format
+        isEmail:{
+          msg: 'Please enter a valid email address'
         }
+
       }
     },
     password: {
