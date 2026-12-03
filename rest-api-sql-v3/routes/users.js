@@ -25,8 +25,6 @@ function asyncHandler(cb){
 router.get('/users', isLoggedIn, asyncHandler(async (req, res, next) => {
     const {id, firstName, lastName, emailAddress} = req.currentUser;
     
-    console.log("Hello welcome");
-    let users = await User.findAll();
     res.status(200).json({ 
         id,
         firstName,
