@@ -22,20 +22,25 @@ function asyncHandler(cb){
 
 
 //Route that returns a list of users
-router.get('/users', isLoggedIn,async (req, res, next) => {
-    
+router.get('/users', isLoggedIn, asyncHandler(async (req, res, next) => {
+    const {id, firstName, lastName, emailAddress} = req.currentUser;
     try{
         console.log("Hello welcome");
         let users = await User.findAll();
-        res.status(200).json({ users});
+        res.status(200).json({ 
+            id,
+            firstName,
+            lastName,
+            emailAddress
+        });
     }catch(error){
         next(error)
     }
     
-});
+}));
 
 //Route that creates new user
-router.post('/users', async (req,res) => {  
+router.post('/users', asyncHandler(async (req,res) => {  
     try{
         
         const newUser = req.body 
@@ -65,6 +70,6 @@ router.post('/users', async (req,res) => {
             throw error;
         }
     }
-});
+}));
 
 module.exports = router;
